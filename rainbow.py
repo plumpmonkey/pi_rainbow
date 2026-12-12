@@ -21,7 +21,7 @@ NUM_YELLOW = 8
 NUM_GREEN = 7
 NUM_BLUE = 6
 NUM_INDIGO = 5
-NUM_VIOLET = 4
+NUM_VIOLET = 3
 
 # Work out start and end LEDs
 RED_START = 0
@@ -38,6 +38,7 @@ INDIGO_START = BLUE_END + 1
 INDIGO_END = INDIGO_START + NUM_INDIGO -1
 VIOLET_START = INDIGO_END +1
 VIOLET_END = VIOLET_START + NUM_VIOLET 
+GOLD_TOP = VIOLET_END 
 
 # Number of pixels in the string
 num_pixels = 50
@@ -108,6 +109,7 @@ def activity_loop():
         elif mode == Mode.OFF:
             # Switch lights off
             clearStrip()
+            gold_top_on()
 
         elif mode == Mode.RIDER:
             # Knight Rider init!
@@ -121,6 +123,7 @@ def activity_loop():
             # After lights have been switched off, sleep for 2 seconds
             # before checking for a new mode. Prevents hammering the
             # code.
+            gold_top_on()
             sleep(2)
 
         elif mode == Mode.CLAP:
@@ -142,6 +145,12 @@ def all_white():
     pixels.fill((255,255,255))
     pixels.show()
     
+def all_green():
+    
+    pixels.fill((255,0,0))
+    pixels[GOLD_TOP] = (215,255,0)
+    pixels.show()
+    sleep(5)
     
 def red_on(inter_light_delay):
 
@@ -224,7 +233,11 @@ def violet_on(inter_light_delay):
     if(inter_light_delay == 0):
         pixels.show()
 
-        
+def gold_top_on():
+    pixels[GOLD_TOP] = (215,255,0)
+#    pixels[GOLD_TOP] = (255,255,255)
+    pixels.show()
+    
 #
 # Switch all the colours on.
 #
@@ -528,8 +541,8 @@ def thursdayClap(delay=0.2, loops = 1):
             elif(colour == 6):
                 pixels[i] = (130,238,238)
 
-            pixels.show()
-            sleep(delay)
+        pixels.show()
+        sleep(delay)
     
 
 #
@@ -547,7 +560,7 @@ def rainbow():
     weekday = datetime.today().weekday()
     time = datetime.now(tz).strftime("%H%M")
     if weekday == 3 and time == "2000":
-        thursdayClap(0.05)
+        thursdayClap(delay = 0.05, loops = 1)
     else:
     
         pattern = last_pattern
@@ -558,16 +571,17 @@ def rainbow():
             pattern = random.randint(0,9)
 
             last_pattern = pattern
-    
+
             clearStrip()
 
             if pattern == 0:
-                random_segment()
+#                random_segment()
+                pass
             elif pattern == 1:
                 individual_sections()
             elif pattern == 2:
                 reverse_individual_sections()
-                quick_flash_white()
+#                quick_flash_white()
             elif pattern == 3:
                 middle_out()
             elif pattern == 4:
@@ -582,6 +596,9 @@ def rainbow():
                 quick_flash()
             elif pattern == 9:
                 thursdayClap(delay = 0.2, loops = 40)
+            elif pattern == 10:
+                all_green()
+
         else:
             print("Invalid pattern! {}".format(pattern))
 
@@ -593,20 +610,22 @@ def rider():
     pos = 5
     direction = 1
 
+    gold_top_on()
+    
     while mode == Mode.RIDER:
 
-        pixels[pos - 5] = (0, 16, 0)
-        pixels[pos - 4] = (0, 46, 0)
-        pixels[pos - 3] = (0, 96, 0)
-        pixels[pos - 2] = (0, 128, 0)
-        pixels[pos - 1] = (0,255, 0)
-        pixels[pos] = (0, 255, 0)
+        pixels[pos - 5] = (16, 0,0)
+        pixels[pos - 4] = (46, 0,0)
+        pixels[pos - 3] = (96, 0,0)
+        pixels[pos - 2] = (128, 0,0)
+        pixels[pos - 1] = (55, 0,0)
+        pixels[pos] = (255, 0,0)
         if (pos+5 < num_pixels - 5):
-            pixels[pos + 1] = (0, 255, 0)
-            pixels[pos + 2] = (0, 128, 0)
-            pixels[pos + 3] = (0, 96, 0)
-            pixels[pos + 4] = (0, 46, 0)
-            pixels[pos + 5] = (0, 16, 0)
+            pixels[pos + 1] = (255, 0,0)
+            pixels[pos + 2] = (128, 0,0)
+            pixels[pos + 3] = (96, 0,0)
+            pixels[pos + 4] = (46, 0,0)
+            pixels[pos + 5] = (16, 0,0)
 
         pixels.show()
 
@@ -669,9 +688,10 @@ def cycle_led(wait):
 #
 def clearStrip():
     pixels.fill((0, 0, 0))
+    gold_top_on()
     pixels.show()
     
 
 if __name__ == '__main__':
-    app.run(debug=True, port=80, host='0.0.0.0')
+    app.run(debug=False, port=80, host='0.0.0.0')
 

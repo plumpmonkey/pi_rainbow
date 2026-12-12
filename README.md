@@ -1,3 +1,99 @@
+# Christmas tree lights (xmas_lights branch)
+
+This branch is the Christmas tree version of Pi Rainbow. The original NHS rainbow documentation follows this section.
+
+## Where it runs
+
+| Item | Value |
+|------|-------|
+| Pi | Pi Zero W, hostname `zerow-3`, Raspbian 9 (Stretch) |
+| Address | `pi@192.168.1.92` (SSH) |
+| Code | `/home/pi/Python/pi_tree` (a copy of `pi_rainbow` with the tree changes) |
+| Web interface | `http://192.168.1.92` (port 80) |
+| LEDs | 50 x WS2811, data on GPIO18 |
+| Service | `xmas-lights.service` (systemd, starts at boot) |
+
+## Changes from master
+
+* The last LED after the violet section (`GOLD_TOP`) is the star at the top of the tree. It stays lit gold in every mode, including Off.
+* `NUM_VIOLET` reduced from 4 to 3 to make room for the star.
+* Knight Rider mode is red instead of green.
+* `random_segment()` and `quick_flash_white()` are removed from the random pattern list.
+* `thursdayClap()` updates all LEDs at once per loop instead of one at a time.
+* Flask debug mode is off. With debug on, the reloader starts the program twice and both copies try to drive the LEDs.
+* `all_green()` (pattern 10) exists but is never selected, because patterns are picked with `random.randint(0,9)`.
+
+## Start on boot
+
+Before December 2026 the program was started by hand each year with `sudo python3 ./rainbow.py` inside `screen`. After a reboot nothing ran, so the web interface appeared broken.
+
+It now runs as a systemd service. The unit file is `xmas-lights.service` in this repository and is installed at `/etc/systemd/system/xmas-lights.service`.
+
+The program has two behaviours that the service works around:
+
+* The LED thread starts only when the first web request arrives.
+* The initial mode is `UNKNOWN`, which lights nothing.
+
+The service's `ExecStartPost` line sends `control=rainbow` to `http://localhost/` once the web server is up, so the lights start in Rainbow mode without anyone opening the page.
+
+To install the service on a fresh SD card:
+
+```
+cd ~/Python/pi_tree
+sudo install -m 644 xmas-lights.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now xmas-lights
+```
+
+## Commands
+
+| Task | Command |
+|------|---------|
+| Check status | `sudo systemctl status xmas-lights` |
+| Stop the lights | `sudo systemctl stop xmas-lights` |
+| Start the lights | `sudo systemctl start xmas-lights` |
+| Restart after editing `rainbow.py` | `sudo systemctl restart xmas-lights` |
+| Stop starting at boot (end of season) | `sudo systemctl disable --now xmas-lights` |
+| Start at boot again (next season) | `sudo systemctl enable --now xmas-lights` |
+| Show the log | `sudo journalctl -u xmas-lights` |
+| Follow the log | `sudo journalctl -u xmas-lights -f` |
+| Run by hand for debugging | `sudo systemctl stop xmas-lights`, then `cd ~/Python/pi_tree && sudo python3 ./rainbow.py` |
+
+Only one copy can run at a time, because each copy needs port 80 and GPIO18. Stop the service before running the program by hand.
+
+Modes are changed from the web interface: Rainbow, Cycle Lights, Knight Rider, Clap and Off.
+
+## Each season
+
+1. Connect the LED power supply and the Pi, and power both on.
+2. Wait about a minute for the Pi to boot. The lights start in Rainbow mode.
+3. If the lights stay dark, check that the service is running with `sudo systemctl status xmas-lights`.
+4. If the service is running and the lights are still dark, the fault is in the wiring. Check the list below.
+
+## Wiring checklist
+
+* Data wire on GPIO18, which is physical pin 12.
+* The Pi's GND is connected to the LED power supply's ground. Without a common ground the string stays dark or shows random colours.
+* The Pi is connected to the input end of the string, marked DIN or with an arrow pointing away from the Pi.
+* The string has its own power supply at the string's voltage. Do not power it from the Pi.
+* If only the first few LEDs work or the colours are wrong from one point onwards, the pixel at that point has probably failed.
+
+## Updating the code on the Pi
+
+In December 2026 the Pi had no internet access (no route beyond the LAN), so `git pull` on the Pi failed. To get changes onto the Pi from a PC that has a clone of this repository:
+
+```
+git bundle create xmas.bundle xmas_lights
+scp xmas.bundle pi@192.168.1.92:/tmp/
+ssh pi@192.168.1.92
+cd ~/Python/pi_tree
+git fetch /tmp/xmas.bundle xmas_lights:refs/remotes/origin/xmas_lights
+git merge --ff-only origin/xmas_lights
+sudo systemctl restart xmas-lights
+```
+
+---
+
 # Pi Rainbow
 A Raspberry Pi Powered NHS Rainbow using WS2811 a neopixels string.
 

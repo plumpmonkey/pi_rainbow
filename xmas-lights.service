@@ -1,0 +1,18 @@
+[Unit]
+Description=Christmas tree lights (pi_tree Flask app)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/pi/Python/pi_tree
+ExecStart=/usr/bin/python3 /home/pi/Python/pi_tree/rainbow.py
+# The LED thread only starts on the first web request, and mode starts as UNKNOWN.
+# Send Rainbow mode once the web server is up so the lights come on without visiting the page.
+ExecStartPost=/bin/sh -c 'for i in $(seq 60); do curl -s -o /dev/null -d control=rainbow http://localhost/ && exit 0; sleep 1; done; exit 0'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
