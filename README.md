@@ -78,19 +78,51 @@ Modes are changed from the web interface: Rainbow, Cycle Lights, Knight Rider, C
 * The string has its own power supply at the string's voltage. Do not power it from the Pi.
 * If only the first few LEDs work or the colours are wrong from one point onwards, the pixel at that point has probably failed.
 
-## Updating the code on the Pi
+## Updating the code
 
-In December 2026 the Pi had no internet access (no route beyond the LAN), so `git pull` on the Pi failed. To get changes onto the Pi from a PC that has a clone of this repository:
+`~/Python/pi_tree` on the Pi is a clone on the `xmas_lights` branch and can pull from and push to this repository.
+
+To edit on the Pi:
 
 ```
-git bundle create xmas.bundle xmas_lights
-scp xmas.bundle pi@192.168.1.92:/tmp/
-ssh pi@192.168.1.92
 cd ~/Python/pi_tree
-git fetch /tmp/xmas.bundle xmas_lights:refs/remotes/origin/xmas_lights
-git merge --ff-only origin/xmas_lights
+git pull
+emacs rainbow.py
 sudo systemctl restart xmas-lights
+git commit -am "Describe the change"
+git push
 ```
+
+To edit elsewhere, push to `xmas_lights`, then on the Pi run `git pull` and `sudo systemctl restart xmas-lights`.
+
+### GitHub access from the Pi
+
+The Pi authenticates with a deploy key, `~/.ssh/github_pi_rainbow` (ed25519). It is registered under this repository's Settings > Deploy keys as "pi@zerow-3 (xmas lights Pi)" with write access. A deploy key gives access to this repository only. `~/.ssh/config` on the Pi selects the key for `github.com`.
+
+The Pi's older `~/.ssh/id_rsa` is 2048-bit RSA. GitHub no longer accepts new RSA keys shorter than 3072 bits, so it cannot be used.
+
+If the SD card is rebuilt, generate a new key and add it as a deploy key with write access:
+
+```
+ssh-keygen -t ed25519 -N "" -C "pi@zerow-3 pi_rainbow deploy" -f ~/.ssh/github_pi_rainbow
+printf "Host github.com\n    IdentityFile ~/.ssh/github_pi_rainbow\n    IdentitiesOnly yes\n" >> ~/.ssh/config
+cat ~/.ssh/github_pi_rainbow.pub
+```
+
+Delete the old deploy key from the repository settings when it is replaced.
+
+## Network
+
+The Pi's wlan0 address is static, set in `/etc/dhcpcd.conf`:
+
+```
+interface wlan0
+static ip_address=192.168.1.92
+static routers=192.168.1.254
+static domain_name_server=192.168.1.254 8.8.8.8
+```
+
+Until December 2026 the gateway and DNS server were set to `192.168.1.1`, the old router's address. The Pi could reach the LAN but not the internet, so `git pull` failed with "No route to host". If the router changes again, update both lines and reboot.
 
 ---
 
