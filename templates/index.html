@@ -69,11 +69,12 @@
       <p class="schedule-summary" id="sched-summary"></p>
       <div id="sched-body">
         <div class="row">
-          <span>On at</span>
+          <span>Turn on</span>
           <div class="inline">
             <select id="sched-on">
-              <option value="sunset">Sunset</option>
-              <option value="time">A set time</option>
+              <option value="sunset">At sunset</option>
+              <option value="time">At a set time</option>
+              <option value="always">Always on</option>
             </select>
             <input type="time" id="sched-on-time">
           </div>
@@ -82,7 +83,7 @@
           <span>Minutes after sunset</span>
           <input type="number" id="sched-offset" min="-180" max="180" step="5" inputmode="numeric">
         </div>
-        <div class="row">
+        <div class="row" id="off-row">
           <span>Off at</span>
           <input type="time" id="sched-off-time">
         </div>

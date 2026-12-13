@@ -22,7 +22,7 @@ This branch drives a 50-LED WS2811 string on a Christmas tree from a Raspberry P
 * Live preview of the tree, updated four times a second.
 * Pattern tiles. Shuffle changes pattern every few minutes. Next skips to another pattern.
 * Brightness and speed sliders, colour picker for Solid Colour, and star style (Gold, Twinkle, White, Off).
-* Schedule: lights on at sunset (with an offset in minutes) or at a fixed time, off at a fixed time.
+* Schedule: lights on at sunset (with an offset in minutes) or at a fixed time, off at a fixed time; or Always on.
 * Settings: minutes between shuffle changes, and the latitude and longitude used for sunset.
 
 Settings are saved to `state.json` in the code directory two seconds after the last change, and are restored at startup.
@@ -52,6 +52,8 @@ Shuffle uses every pattern except Solid Colour and Star Only.
 ## Schedule
 
 The schedule only changes the power when the scheduled state changes. If the lights are turned on by hand at 14:00, they stay on; the schedule turns them off at the off time. If they are turned off by hand during the evening, they stay off until the next on time.
+
+With **Always on** the lights are switched on when the option is chosen and whenever the service starts (including after a reboot or power cut), and there is no off time. The power button still turns them off; they then stay off until turned back on or the service restarts.
 
 Sunset is calculated on the Pi (NOAA sunrise equation), so no internet access is needed apart from the clock. The default location is London. If the off time is earlier than the on time, the off time is taken as the next day.
 

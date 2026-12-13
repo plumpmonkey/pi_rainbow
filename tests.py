@@ -160,6 +160,23 @@ class ScheduleTests(unittest.TestCase):
             sch.check(dt.datetime(2026, 12, 13, 23, 0))
             self.assertFalse(st.snapshot()['power'])         # off at the off time
 
+    def test_always_on(self):
+        s = self.settings(on='always')
+        for hour in range(24):
+            self.assertTrue(schedule.scheduled_on(dt.datetime(2026, 12, 13, hour, 30), s))
+        info = schedule.describe(dt.datetime(2026, 12, 13, 12, 0), s)
+        self.assertTrue(info['always'])
+        self.assertFalse(schedule.describe(dt.datetime(2026, 12, 13, 12, 0), self.settings())['always'])
+        with tempfile.TemporaryDirectory() as d:
+            st = State(os.path.join(d, 'state.json'))
+            st.update({'power': False, 'schedule': {'on': 'always'}})
+            sch = schedule.Scheduler(st)
+            sch.check(dt.datetime(2026, 12, 13, 3, 0))
+            self.assertTrue(st.snapshot()['power'])          # turned on
+            st.update({'power': False})                        # switched off by hand
+            sch.check(dt.datetime(2026, 12, 13, 23, 30))
+            self.assertFalse(st.snapshot()['power'])         # stays off
+
 
 class EngineTests(unittest.TestCase):
     def test_gamma_table(self):

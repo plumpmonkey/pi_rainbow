@@ -21,7 +21,7 @@ DEFAULTS = {
     'shuffle_minutes': 3,
     'schedule': {
         'enabled': True,
-        'on': 'sunset',        # 'sunset' or 'time'
+        'on': 'sunset',        # 'sunset', 'time' or 'always'
         'on_time': '16:30',
         'on_offset': 0,        # minutes after sunset (negative for before)
         'off_time': '23:00',
@@ -75,7 +75,7 @@ VALIDATORS = {
     'shuffle_minutes': _number(1, 60, int),
     'schedule': {
         'enabled': _bool,
-        'on': _choice(['sunset', 'time']),
+        'on': _choice(['sunset', 'time', 'always']),
         'on_time': _match(CLOCK, 'a time like 16:30'),
         'on_offset': _number(-180, 180, int),
         'off_time': _match(CLOCK, 'a time like 23:00'),

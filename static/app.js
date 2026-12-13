@@ -180,11 +180,14 @@ function render() {
   setValue($('sched-on'), sc.on);
   $('sched-on-time').hidden = sc.on !== 'time';
   $('offset-row').hidden = sc.on !== 'sunset';
+  $('off-row').hidden = sc.on === 'always';
   setValue($('sched-on-time'), sc.on_time);
   setValue($('sched-offset'), sc.on_offset);
   setValue($('sched-off-time'), sc.off_time);
   if (!sc.enabled) {
     $('sched-summary').textContent = 'Off. The lights stay as you set them.';
+  } else if (info.always) {
+    $('sched-summary').textContent = 'Always on. The lights come on at startup; the power button still turns them off.';
   } else {
     const how = sc.on === 'sunset' && info.sunset
       ? ` (sunset ${info.sunset}${sc.on_offset ? `, ${sc.on_offset > 0 ? '+' : ''}${sc.on_offset} min` : ''})`

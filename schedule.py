@@ -51,6 +51,8 @@ def window(day, settings):
 
 
 def scheduled_on(now, settings):
+    if settings['schedule']['on'] == 'always':
+        return True
     for day in (now.date() - dt.timedelta(days=1), now.date()):
         on, off, _ = window(day, settings)
         if on <= now < off:
@@ -60,11 +62,16 @@ def scheduled_on(now, settings):
 
 def describe(now, settings):
     """Summary of today's schedule for the web page."""
+    if settings['schedule']['on'] == 'always':
+        return {'enabled': settings['schedule']['enabled'], 'always': True,
+                'on': None, 'off': None, 'sunset': None, 'day': None,
+                'scheduled_on': True}
     on, off, sun = window(now.date(), settings)
     if now >= off:
         on, off, sun = window(now.date() + dt.timedelta(days=1), settings)
     info = {
         'enabled': settings['schedule']['enabled'],
+        'always': False,
         'on': on.strftime('%H:%M'),
         'off': off.strftime('%H:%M'),
         'sunset': sun.strftime('%H:%M') if sun else None,
