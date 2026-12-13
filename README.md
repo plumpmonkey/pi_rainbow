@@ -89,6 +89,7 @@ To check the colour order, select Solid Colour, pick pure red and set the star t
 * The Pi is connected to the input end of the string, marked DIN or with an arrow pointing away from the Pi.
 * The string has its own power supply at the string's voltage. Do not power it from the Pi.
 * If only the first few LEDs work or the colours are wrong from one point onwards, the pixel at that point has probably failed.
+* Keep the data and ground wires from the Pi short, twisted together, and connected at the string's input plug. In December 2026 the string showed brief white flashes in moving patterns (not in Solid Colour). The old `rainbow.py` flashed the same way in its fast Cycle mode, so the cause was the signal, not the code. Halving the wire length and twisting the pair stopped it. The Pi's 3.3 V data signal is marginal for WS2811 LEDs; if the flashes return, fit a 74AHCT125 level shifter (powered from 5 V, input from GPIO18, output to DIN, pin 1 to ground). Do not use the BSS138 bidirectional level converter boards, which are too slow for this signal.
 * On-board audio must be off (`dtparam=audio=off` in `/boot/firmware/config.txt`), because it uses the same PWM hardware as GPIO18. `install.sh` sets this.
 
 ## Code layout
