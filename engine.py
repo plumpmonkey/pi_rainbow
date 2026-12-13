@@ -67,11 +67,21 @@ class Engine(threading.Thread):
         dark = False
         frames, fps_since = 0, time.monotonic()
         last = time.monotonic()
+        late, late_worst, late_since = 0, 0.0, last
 
         while not self.halt.is_set():
             now = time.monotonic()
-            dt = min(now - last, 0.1)
+            gap = now - last
+            dt = min(gap, 0.1)
             last = now
+            if gap > 2.5 * self.period:
+                late += 1
+                late_worst = max(late_worst, gap)
+            if now - late_since >= 10.0:
+                if late:
+                    log.info('Late frames: %d in %.0f s, worst gap %.0f ms',
+                             late, now - late_since, late_worst * 1000)
+                late, late_worst, late_since = 0, 0.0, now
             s = self.state.snapshot()
 
             # Power fade
