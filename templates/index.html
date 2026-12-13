@@ -2,61 +2,113 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
-  <meta name="description" content="">
-  <meta name="author" content="">
-  <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
-
-  <title>Rainbow Pi Control Panel</title>
-
-  <!-- Bootstrap core CSS -->
-  <link href="{{ url_for('static',filename='bootstrap/bootstrap.min.css')}}" rel="stylesheet">
-
-  <!-- Custom styles for this template -->
-  <link href="{{ url_for('static',filename='assets/style.css')}}" rel="stylesheet">
-
-  <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
-  <!--[if lt IE 9]>
-      <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
-      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
-  <![endif]-->
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1410">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tree">
+  <title>Christmas Tree</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h1 align="center">Rainbow Pi Control Panel</h1>
-  <p></p>
-    <div id="content" class="text-center">
-      <form method="post" action="/">
-	<p></p>
-	<button id="Rainbow" type="submit" value="rainbow" class="btn btn-info" name="control">Rainbow</button>
-	<p></p>
-	<button id="Cycle" type="submit" value="cycle" class="btn btn-info " name="control"'>Cycle Lights</button>
-	<p></p>
-	<button id="KnightRider" type="submit" value="rider" class="btn btn-info" name="control">Knight Rider</button>
-	<p></p>
-	<button id="Clap" type="submit" value="clap" class="btn btn-info" name="control">Clap</button>
-	<p></p>
-	<button id="Off" type="submit" value="off" class="btn btn-info" name="control">Lights Off</button>
-      </form>
+  <header class="top">
+    <div>
+      <h1>Christmas Tree</h1>
+      <p class="sub" id="summary">Connecting…</p>
     </div>
+    <button id="power" class="power" type="button" aria-pressed="false" aria-label="Lights on or off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7.05 6.05a7 7 0 1 0 9.9 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
 
-<!-- Bootstrap core JavaScript
-================================================== -->
-<!-- Placed at the end of the document so the pages load faster -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script>window.jQuery || document.write('<script src="static/bootstrap/jquery.js"><\/script>')</script>
-<script src="static/bootstrap/bootstrap.min.js"></script>
+  <main>
+    <section class="card preview">
+      <canvas id="tree" aria-label="Live preview of the lights"></canvas>
+      <div class="now">
+        <span id="showing">&nbsp;</span>
+        <button id="next" class="chip" type="button" hidden>Next pattern ›</button>
+      </div>
+    </section>
 
-<script type="text/javascript">// <![CDATA[
-function loading() {
-    $("#loading").show();
-    $("#content").hide();
-}
+    <section class="card">
+      <h2>Pattern</h2>
+      <div id="patterns" class="patterns" role="radiogroup" aria-label="Pattern"></div>
+      <p class="hint" id="pattern-description"></p>
+      <label class="row" id="colour-row" hidden>
+        <span>Colour</span>
+        <input type="color" id="colour">
+      </label>
+    </section>
 
-// ]]></script>
+    <section class="card">
+      <h2>Adjust</h2>
+      <label class="slider">
+        <span class="label">Brightness <output id="brightness-out"></output></span>
+        <input type="range" id="brightness" min="1" max="100" step="1">
+      </label>
+      <label class="slider">
+        <span class="label">Speed <output id="speed-out"></output></span>
+        <input type="range" id="speed" min="0.25" max="3" step="0.05">
+      </label>
+      <div class="row">
+        <span>Star</span>
+        <div class="segmented" id="star" role="radiogroup" aria-label="Star"></div>
+      </div>
+    </section>
 
+    <section class="card">
+      <div class="row">
+        <h2>Schedule</h2>
+        <label class="switch">
+          <input type="checkbox" id="sched-enabled">
+          <span class="track" aria-hidden="true"></span>
+          <span class="visually-hidden">Turn on and off automatically</span>
+        </label>
+      </div>
+      <p class="schedule-summary" id="sched-summary"></p>
+      <div id="sched-body">
+        <div class="row">
+          <span>On at</span>
+          <div class="inline">
+            <select id="sched-on">
+              <option value="sunset">Sunset</option>
+              <option value="time">A set time</option>
+            </select>
+            <input type="time" id="sched-on-time">
+          </div>
+        </div>
+        <div class="row" id="offset-row">
+          <span>Minutes after sunset</span>
+          <input type="number" id="sched-offset" min="-180" max="180" step="5" inputmode="numeric">
+        </div>
+        <div class="row">
+          <span>Off at</span>
+          <input type="time" id="sched-off-time">
+        </div>
+      </div>
+    </section>
+
+    <details class="card">
+      <summary><h2>Settings</h2></summary>
+      <div class="row">
+        <span>Shuffle changes every</span>
+        <div class="inline"><input type="number" id="shuffle-minutes" min="1" max="60" inputmode="numeric"> min</div>
+      </div>
+      <div class="row">
+        <span>Latitude</span>
+        <input type="number" id="lat" min="-66" max="66" step="0.01" inputmode="decimal">
+      </div>
+      <div class="row">
+        <span>Longitude</span>
+        <input type="number" id="lon" min="-180" max="180" step="0.01" inputmode="decimal">
+      </div>
+      <p class="hint">Location is used to work out sunset. West of Greenwich is negative.</p>
+    </details>
+
+    <p class="status" id="status" role="status"></p>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
-

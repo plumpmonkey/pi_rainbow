@@ -1,3 +1,2 @@
-flask
-rpi_ws281x
-adafruit-circuitpython-neopixel
+flask>=3.0
+rpi_ws281x>=5.0
